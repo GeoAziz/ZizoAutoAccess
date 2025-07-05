@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // This function checks if the signed-in user is the administrator.
+    function isAdmin() {
+      // It checks that the user is authenticated and their email matches the admin email.
+      return request.auth != null && request.auth.token.email == 'devmahnx@gmail.com';
+    }
+
+    // 'plans' collection:
+    // Anyone can read the plans (e.g., on the /subscribe/[planId] page).
+    // Only the admin can create, update, or delete plans.
+    match /plans/{planId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 'subscriptions' collection:
+    // Only the admin can read or write to subscriptions from the client-side (your dashboard).
+    // The backend API route will still be able to create subscriptions.
+    match /subscriptions/{subId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
